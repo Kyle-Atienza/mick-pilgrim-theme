@@ -111,8 +111,11 @@
     container-type: inline-size;
 
     display: flex;
-
     min-width: 290px;
+}
+
+.review-post[hidden] {
+    display: none;
 }
 
 .review-post__wrapper {

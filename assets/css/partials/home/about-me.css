@@ -42,15 +42,11 @@
     margin-bottom: 24px;
 }
 
-.about-me__body {
+.about-me__content h2:nth-child(2) ~ * {
     font-size: 16px;
     font-weight: 300;
     line-height: 1.6em;
     color: #9fa4af;
-}
-
-.about-me__body > * {
-    margin-bottom: 24px;
 }
 
 @media (max-width: 1000px) {

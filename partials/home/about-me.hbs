@@ -1,10 +1,16 @@
 <section class="about-me" id="about-me">
-    {{!-- <div class="about-me__inner gh-container">
-        <div class="profile__image">
-            <img src="{{@custom.about_me_photo_URL}}" alt="" />
-        </div>
-        <div class="profile__content">
-            <span class="profile__subtitle">
+    {{#get
+        "pages" filter="slug:config-about-me" limit="1"
+        as |config-about-me|
+    }}
+        {{#config-about-me}}
+            <div class="about-me__inner gh-container">
+                {{!-- <div class="about-me__image">
+                    <img class="about-me__image" src="{{{feature_image}}}" alt="" />
+                </div> --}}
+                <img class="about-me__image" src="{{{feature_image}}}" alt="" />
+                <div class="about-me__content">
+                    {{! <span class="profile__subtitle">
                 About Mick Pilgrim
             </span>
             <h3 class="profile__title">Lorem Ipsum <br /> Dolor Sit Amet</h3>
@@ -26,10 +32,11 @@
                     individuals and brands that would help him achieve this
                     goal.
                 </p>
+            </div> }}
+                    {{{content}}}
+                </div>
             </div>
-        </div>
-    </div> --}}
-    <div class="about-me__inner new gh-container">
+            {{!-- <div class="about-me__inner new gh-container">
         {{#get
             "pages" filter="slug:config-about-me" limit="1"
             as |config-about-me|
@@ -38,7 +45,9 @@
                 {{{content}}}
             {{/config-about-me}}
         {{/get}}
-    </div>
+    </div> --}}
+        {{/config-about-me}}
+    {{/get}}
 </section>
 
 <script src="{{asset 'js/home/aboutMe.js'}}"></script>

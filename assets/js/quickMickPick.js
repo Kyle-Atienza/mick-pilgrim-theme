@@ -23,3 +23,15 @@ quickMickPicks.forEach((pick) => {
         }
     });
 });
+
+document.addEventListener("click", (event) => {
+    const poster = event.target.closest(".quick-mick-pick__poster");
+    if (!poster) return;
+
+    const media = poster.closest(".quick-mick-pick__media");
+    const iframe = media?.querySelector("iframe[data-src]");
+    if (!iframe) return;
+
+    iframe.src = iframe.dataset.src;
+    poster.hidden = true;
+});

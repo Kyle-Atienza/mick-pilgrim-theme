@@ -24,26 +24,36 @@
                     />
                     <label for="has-video">Has Video</label>
                     <label for="image">Image</label>
-                    <input
+                    <div class="gh-input-file">
+                        <input
+                            type="file"
+                            name="image"
+                            id="image"
+                            accept="image/*"
+                            required
+                        />
+                        <p
+                            class="quick-mick-pick-image-status gh-input-file__status"
+                            id="image-upload-status"
+                            aria-live="polite"
+                        >Click to upload image</p>
+                    </div>
+                    {{! <input
                         class="gh-input"
                         type="file"
                         name="image"
                         id="image"
                         accept="image/*"
                         required
-                    />
-                    <p
-                        class="quick-mick-pick-image-status"
-                        id="image-upload-status"
-                        aria-live="polite"
-                    ></p>
+                    /> }}
+
                     <label for="video">Video</label>
                     <input
                         class="gh-input"
                         type="url"
                         name="video"
                         id="video"
-                        placeholder="Enter video URL"
+                        placeholder="Enter YouTube video URL"
                     />
                     <label for="body">Body</label>
                     <textarea
@@ -75,4 +85,5 @@
     </div>
 </section>
 
+<script src="{{asset 'js/quickMickPick.js'}}"></script>
 <script src="{{asset 'js/generateMickPick.js'}}"></script>

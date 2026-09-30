@@ -3,7 +3,10 @@
         <h2 class="admin-section__title">Quick Mick Picks</h2>
         <div class="admin-section__inner">
             <div class="quick-mick-pick-edit">
-                <form class="quick-mick-pick-form">
+                <form
+                    class="quick-mick-pick-form"
+                    data-site-url="{{@site.url}}"
+                >
                     <label for="load-html">HTML</label>
                     <textarea
                         class="gh-textarea"
@@ -23,12 +26,17 @@
                     <label for="image">Image</label>
                     <input
                         class="gh-input"
-                        type="url"
+                        type="file"
                         name="image"
                         id="image"
-                        placeholder="Enter image URL"
+                        accept="image/*"
                         required
                     />
+                    <p
+                        class="quick-mick-pick-image-status"
+                        id="image-upload-status"
+                        aria-live="polite"
+                    ></p>
                     <label for="video">Video</label>
                     <input
                         class="gh-input"

@@ -3,6 +3,7 @@ const mpForm = mpAdminSection.querySelector(".quick-mick-pick-form");
 const mpLoadHtml = mpForm.querySelector("#load-html");
 const mpHasVideo = mpForm.querySelector("#has-video");
 const mpImageInput = mpForm.querySelector("#image");
+const mpImageUploadStatus = mpForm.querySelector("#image-upload-status");
 const mpVideoInput = mpForm.querySelector("#video");
 const mpVideoInputLabel = mpForm.querySelector("label[for='video']");
 const mpBodyInput = mpForm.querySelector("#body");
@@ -14,6 +15,61 @@ const mpCopyButton = mpAdminSection.querySelector("#copy-code");
 const mpPreview = mpAdminSection.querySelector(
     ".quick-mick-pick-preview__inner",
 );
+let mpImageUrl = "";
+let mpImageUploadId = 0;
+
+async function uploadImage(file, uploadId) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("ref", file.name);
+    formData.append("purpose", "image");
+
+    mpImageUrl = "";
+    mpImageInput.required = true;
+    mpImageUploadStatus.textContent = `Uploading ${file.name}...`;
+    mpGenerateButton.disabled = true;
+
+    try {
+        const apiUrl = new URL(
+            "/ghost/api/admin/images/upload/",
+            mpForm.dataset.siteUrl,
+        );
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Accept-Version": "v5.0" },
+            body: formData,
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.errors?.[0]?.message ||
+                    `Upload failed (${response.status}).`,
+            );
+        }
+
+        const imageUrl = result.images?.[0]?.url;
+        if (!imageUrl) {
+            throw new Error("Ghost did not return an image URL.");
+        }
+
+        if (uploadId !== mpImageUploadId) return;
+
+        mpImageUrl = imageUrl;
+        mpImageInput.required = false;
+        mpImageUploadStatus.textContent = `Uploaded: ${file.name}`;
+    } catch (error) {
+        if (uploadId !== mpImageUploadId) return;
+
+        mpImageUploadStatus.textContent = error.message;
+        console.error("Unable to upload image:", error);
+    } finally {
+        if (uploadId === mpImageUploadId) {
+            mpGenerateButton.disabled = false;
+        }
+    }
+}
 
 function bodyContent(transformedBody) {
     return `<div class="quick-mick-pick__content">
@@ -107,6 +163,14 @@ mpVideoInput.required = false;
 
 mpCopyButton.style.display = "none";
 
+mpImageInput.addEventListener("change", () => {
+    const file = mpImageInput.files[0];
+    if (!file) return;
+
+    mpImageUploadId += 1;
+    uploadImage(file, mpImageUploadId);
+});
+
 mpLoadHtml?.addEventListener("input", (event) => {
     const parser = new DOMParser();
     const doc = parser.parseFromString(event.target.value, "text/html");
@@ -132,14 +196,22 @@ mpLoadHtml?.addEventListener("input", (event) => {
         mpVideoInput.required = false;
 
         mpHasVideo.checked = false;
-        mpImageInput.value = imageSrc;
+        mpImageUrl = imageSrc;
+        mpImageInput.value = "";
+        mpImageInput.required = false;
+        mpImageUploadStatus.textContent = "Using image from supplied HTML.";
     } else if (videoSrc) {
         mpVideoInput.style.display = "block";
         mpVideoInputLabel.style.display = "block";
         mpVideoInput.required = true;
 
         mpHasVideo.checked = true;
-        mpImageInput.value = poster;
+        mpImageUrl = poster || "";
+        mpImageInput.value = "";
+        mpImageInput.required = !poster;
+        mpImageUploadStatus.textContent = poster
+            ? "Using video poster from supplied HTML."
+            : "Upload an image to use as the video poster.";
         mpVideoInput.value = videoSrc;
     }
 
@@ -161,7 +233,13 @@ mpHasVideo?.addEventListener("input", (event) => {
 mpGenerateButton?.addEventListener("click", (event) => {
     event.preventDefault();
 
-    const image = mpImageInput.value.trim();
+    const image = mpImageUrl;
+    if (!image) {
+        mpImageUploadStatus.textContent =
+            "Choose an image and wait for the upload to finish.";
+        return;
+    }
+
     const video = mpVideoInput.value.trim();
     const body = mpBodyInput.value;
     const transformedBody = body

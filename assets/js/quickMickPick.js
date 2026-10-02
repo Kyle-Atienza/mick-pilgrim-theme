@@ -1,37 +1,45 @@
-const quickMickPicks = document.querySelectorAll(
-    ".gh-content .quick-mick-pick",
-);
+const tag = document.createElement("script");
 
-quickMickPicks.forEach((pick) => {
-    const video = pick.querySelector("video");
-    const playIcon = pick.querySelector("svg.play-icon");
-    const pauseIcon = pick.querySelector("svg.pause-icon");
+tag.src = "https://www.youtube.com/iframe_api";
+const firstScriptTag = document.getElementsByTagName("script")[0];
+firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
-    if (!video || !playIcon || !pauseIcon) return;
+function initializeQuickMickPicks() {
+    const quickMickPicks = document.querySelectorAll(
+        ".gh-content .quick-mick-pick",
+    );
 
-    pauseIcon.style.display = "none";
+    let player;
 
-    video.addEventListener("click", () => {
-        if (video.paused) {
-            video.play();
-            pauseIcon.style.display = "none";
-            playIcon.style.display = "block";
-        } else {
-            video.pause();
-            pauseIcon.style.display = "block";
-            playIcon.style.display = "none";
+    quickMickPicks.forEach((pick) => {
+        const playIcon = pick.querySelector("svg.play-icon");
+        const pauseIcon = pick.querySelector("svg.pause-icon");
+        const media = pick.querySelector(".quick-mick-pick__media");
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player("quick-mick-pick__yt-player", {
+                videoId: media.dataset.videoId,
+                playerVars: {
+                    playsinline: 1,
+                    controls: 0,
+                    cc_load_policy: 0,
+                },
+            });
         }
+        onYouTubeIframeAPIReady();
+
+        if (!playIcon || !pauseIcon) return;
+
+        pauseIcon.style.display = "none";
     });
-});
 
-document.addEventListener("click", (event) => {
-    const poster = event.target.closest(".quick-mick-pick__poster");
-    if (!poster) return;
+    document.addEventListener("click", (event) => {
+        const poster = event.target.closest(".quick-mick-pick__poster");
+        if (!poster) return;
 
-    const media = poster.closest(".quick-mick-pick__media");
-    const iframe = media?.querySelector("iframe[data-src]");
-    if (!iframe) return;
+        poster.hidden = true;
+        player.playVideo();
+    });
+}
 
-    iframe.src = iframe.dataset.src;
-    poster.hidden = true;
-});
+initializeQuickMickPicks();

@@ -123,7 +123,8 @@ function getImageTemplate(image, transformedBody) {
         </div>`;
 }
 
-function getYouTubeEmbedUrl(videoUrl) {
+function getYouTubeVideoId(videoUrl) {
+    // returns video id
     try {
         const url = new URL(videoUrl);
         const allowedHosts = [
@@ -149,25 +150,28 @@ function getYouTubeEmbedUrl(videoUrl) {
 
         if (!/^[A-Za-z0-9_-]{11}$/.test(videoId || "")) return null;
 
-        return `https://www.youtube-nocookie.com/embed/${videoId}?controls=0&rel=0&playsinline=1`;
+        return videoId;
+        // return `https://www.youtube-nocookie.com/embed/${videoId}?controls=0&rel=0&playsinline=1`;
     } catch {
         return null;
     }
 }
 
-function getVideoTemplate(image, videoEmbedUrl, transformedBody) {
+// <iframe
+//     data-src="${videoId}&autoplay=1"
+//     title="Quick Mick Pick YouTube video"
+//     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+//     referrerpolicy="strict-origin-when-cross-origin"
+//     allowfullscreen
+// ></iframe>;
+
+function getVideoTemplate(image, videoId, transformedBody) {
     return `<div class="quick-mick-pick">
             <h3 class="quick-mick-pick__title">
                 Quick Mick Pick
             </h3>
-            <div class="quick-mick-pick__media">
-                <iframe
-                    data-src="${videoEmbedUrl}&autoplay=1"
-                    title="Quick Mick Pick YouTube video"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allowfullscreen
-                ></iframe>
+            <div class="quick-mick-pick__media" data-video-id="${videoId}">
+                <div id="quick-mick-pick__yt-player"></div>
                 <button class="quick-mick-pick__poster" type="button" aria-label="Play YouTube video">
                     <img src="${image}" class="kg-image" alt="">
                     <svg class="quick-mick-pick__poster-icon" viewBox="0 0 640 640" aria-hidden="true">
@@ -277,14 +281,14 @@ mpGenerateButton?.addEventListener("click", (event) => {
     let html;
 
     if (mpHasVideo.checked) {
-        const videoEmbedUrl = getYouTubeEmbedUrl(video);
-        if (!videoEmbedUrl) {
+        const videoId = getYouTubeVideoId(video);
+        if (!videoId) {
             mpImageUploadStatus.textContent =
                 "Enter a valid YouTube video URL to generate this pick.";
             return;
         }
 
-        html = getVideoTemplate(image, videoEmbedUrl, transformedBody);
+        html = getVideoTemplate(image, videoId, transformedBody);
     } else {
         html = getImageTemplate(image, transformedBody);
     }
@@ -318,4 +322,6 @@ mpGenerateButton?.addEventListener("click", (event) => {
             }, 2000);
         }
     });
+
+    initializeQuickMickPicks();
 });

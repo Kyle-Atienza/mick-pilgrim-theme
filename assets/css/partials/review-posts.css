@@ -23,6 +23,13 @@
     gap: 16px;
 
     overflow: auto;
+
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+.review-posts-items ::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, and Opera */
 }
 
 .review-posts__header {

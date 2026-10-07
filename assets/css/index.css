@@ -44,6 +44,8 @@ production stylesheet in assets/built/screen.css using: npm run dev
 @import "partials/share-post-dialog.css";
 @import "partials/home/hero.css";
 @import "partials/home/about-me.css";
+@import "animations/feature-post.css";
+@import "animations/review-post.css";
 
 .post-data {
     display: none;

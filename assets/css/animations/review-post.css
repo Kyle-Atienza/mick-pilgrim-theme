@@ -1,0 +1,33 @@
+.review-post.will-reveal,
+.review-post.will-reveal.is-visible {
+    transition:
+        opacity 500ms ease,
+        transform 500ms ease;
+}
+
+.review-post.will-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.review-post.will-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.review-post.will-reveal:nth-child(3n + 2) {
+    transition-delay: 100ms;
+}
+
+.review-post.will-reveal:nth-child(3n) {
+    transition-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .review-post.will-reveal,
+    .review-post.will-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

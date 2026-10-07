@@ -1,0 +1,29 @@
+.feature-posts-item.will-reveal,
+.feature-posts-item.will-reveal.is-visible {
+    transition:
+        opacity 500ms ease,
+        transform 500ms ease;
+}
+
+.feature-posts-item.will-reveal {
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+.feature-posts-item.will-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.feature-posts-item.will-reveal:nth-child(even) {
+    transition-delay: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feature-posts-item.will-reveal,
+    .feature-posts-item.will-reveal.is-visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

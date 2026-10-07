@@ -60,9 +60,10 @@
     color: var(--color-dark);
 }
 
-.admin-section input,
+.admin-section input:not([type="file"]),
 .admin-section textarea,
-.admin-section .gh-check + label {
+.admin-section .gh-check + label,
+.admin-section .gh-input-file {
     margin-bottom: 24px;
 }
 

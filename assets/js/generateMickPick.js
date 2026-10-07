@@ -3,6 +3,7 @@ const mpForm = mpAdminSection.querySelector(".quick-mick-pick-form");
 const mpLoadHtml = mpForm.querySelector("#load-html");
 const mpHasVideo = mpForm.querySelector("#has-video");
 const mpImageInput = mpForm.querySelector("#image");
+const mpImageUploadStatus = mpForm.querySelector("#image-upload-status");
 const mpVideoInput = mpForm.querySelector("#video");
 const mpVideoInputLabel = mpForm.querySelector("label[for='video']");
 const mpBodyInput = mpForm.querySelector("#body");
@@ -14,6 +15,61 @@ const mpCopyButton = mpAdminSection.querySelector("#copy-code");
 const mpPreview = mpAdminSection.querySelector(
     ".quick-mick-pick-preview__inner",
 );
+let mpImageUrl = "";
+let mpImageUploadId = 0;
+
+async function uploadImage(file, uploadId) {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("ref", file.name);
+    formData.append("purpose", "image");
+
+    mpImageUrl = "";
+    mpImageInput.required = true;
+    mpImageUploadStatus.textContent = `Uploading ${file.name}...`;
+    mpGenerateButton.disabled = true;
+
+    try {
+        const apiUrl = new URL(
+            "/ghost/api/admin/images/upload/",
+            mpForm.dataset.siteUrl,
+        );
+        const response = await fetch(apiUrl, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Accept-Version": "v5.0" },
+            body: formData,
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.errors?.[0]?.message ||
+                    `Upload failed (${response.status}).`,
+            );
+        }
+
+        const imageUrl = result.images?.[0]?.url;
+        if (!imageUrl) {
+            throw new Error("Ghost did not return an image URL.");
+        }
+
+        if (uploadId !== mpImageUploadId) return;
+
+        mpImageUrl = imageUrl;
+        mpImageInput.required = false;
+        mpImageUploadStatus.textContent = `Uploaded: ${file.name}`;
+    } catch (error) {
+        if (uploadId !== mpImageUploadId) return;
+
+        mpImageUploadStatus.textContent = error.message;
+        console.error("Unable to upload image:", error);
+    } finally {
+        if (uploadId === mpImageUploadId) {
+            mpGenerateButton.disabled = false;
+        }
+    }
+}
 
 function bodyContent(transformedBody) {
     return `<div class="quick-mick-pick__content">
@@ -67,35 +123,61 @@ function getImageTemplate(image, transformedBody) {
         </div>`;
 }
 
-function getVideoTemplate(image, video, transformedBody) {
+function getYouTubeVideoId(videoUrl) {
+    // returns video id
+    try {
+        const url = new URL(videoUrl);
+        const allowedHosts = [
+            "youtube.com",
+            "www.youtube.com",
+            "m.youtube.com",
+            "youtu.be",
+            "www.youtu.be",
+            "youtube-nocookie.com",
+            "www.youtube-nocookie.com",
+        ];
+
+        if (!allowedHosts.includes(url.hostname)) return null;
+
+        let videoId;
+        if (url.hostname.endsWith("youtu.be")) {
+            videoId = url.pathname.split("/").filter(Boolean)[0];
+        } else if (url.pathname === "/watch") {
+            videoId = url.searchParams.get("v");
+        } else {
+            videoId = url.pathname.split("/").filter(Boolean)[1];
+        }
+
+        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId || "")) return null;
+
+        return videoId;
+        // return `https://www.youtube-nocookie.com/embed/${videoId}?controls=0&rel=0&playsinline=1`;
+    } catch {
+        return null;
+    }
+}
+
+// <iframe
+//     data-src="${videoId}&autoplay=1"
+//     title="Quick Mick Pick YouTube video"
+//     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+//     referrerpolicy="strict-origin-when-cross-origin"
+//     allowfullscreen
+// ></iframe>;
+
+function getVideoTemplate(image, videoId, transformedBody) {
     return `<div class="quick-mick-pick">
             <h3 class="quick-mick-pick__title">
                 Quick Mick Pick
             </h3>
-            <div class="quick-mick-pick__media">
-                <video 
-                    src="${video}" 
-                    poster="${image}" 
-                    preload="metadata" 
-                ></video>
-                <div class="quick-mick-pick__video-controls">
-                    <svg class="play-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-                        <path
-                            fill="currentColor"
-                            d="M187.2 100.9C174.8 94.1 159.8 94.4 147.6 101.6C135.4 108.8 128 121.9 128 136L128 504C128 518.1 135.5 531.2 147.6 538.4C159.7 545.6 174.8 545.9 187.2 539.1L523.2 355.1C536 348.1 544 334.6 544 320C544 305.4 536 291.9 523.2 284.9L187.2 100.9z"
-                        />
+            <div class="quick-mick-pick__media" data-video-id="${videoId}">
+                <div id="quick-mick-pick__yt-player"></div>
+                <button class="quick-mick-pick__poster" type="button" aria-label="Play YouTube video">
+                    <img src="${image}" class="kg-image" alt="">
+                    <svg class="quick-mick-pick__poster-icon" viewBox="0 0 640 640" aria-hidden="true">
+                        <path fill="currentColor" d="M187.2 100.9C174.8 94.1 159.8 94.4 147.6 101.6C135.4 108.8 128 121.9 128 136L128 504C128 518.1 135.5 531.2 147.6 538.4C159.7 545.6 174.8 545.9 187.2 539.1L523.2 355.1C536 348.1 544 334.6 544 320C544 305.4 536 291.9 523.2 284.9L187.2 100.9z" />
                     </svg>
-                    <svg
-                        class="pause-icon"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 640 640"
-                    >
-                        <path
-                            fill="currentColor"
-                            d="M176 96C149.5 96 128 117.5 128 144L128 496C128 522.5 149.5 544 176 544L240 544C266.5 544 288 522.5 288 496L288 144C288 117.5 266.5 96 240 96L176 96zM400 96C373.5 96 352 117.5 352 144L352 496C352 522.5 373.5 544 400 544L464 544C490.5 544 512 522.5 512 496L512 144C512 117.5 490.5 96 464 96L400 96z"
-                        />
-                    </svg>
-                </div>
+                </button>
             </div>
             ${bodyContent(transformedBody)}
         </div>`;
@@ -107,6 +189,14 @@ mpVideoInput.required = false;
 
 mpCopyButton.style.display = "none";
 
+mpImageInput.addEventListener("change", () => {
+    const file = mpImageInput.files[0];
+    if (!file) return;
+
+    mpImageUploadId += 1;
+    uploadImage(file, mpImageUploadId);
+});
+
 mpLoadHtml?.addEventListener("input", (event) => {
     const parser = new DOMParser();
     const doc = parser.parseFromString(event.target.value, "text/html");
@@ -116,9 +206,12 @@ mpLoadHtml?.addEventListener("input", (event) => {
     const imageSrc = image?.getAttribute("src");
 
     // Video
-    const video = doc.querySelector(".quick-mick-pick__media video");
+    const video = doc.querySelector(
+        ".quick-mick-pick__media video, .quick-mick-pick__media iframe",
+    );
 
-    const videoSrc = video?.getAttribute("src");
+    const videoSrc =
+        video?.getAttribute("data-src") || video?.getAttribute("src");
     const poster = video?.getAttribute("poster");
 
     // Body text
@@ -126,21 +219,28 @@ mpLoadHtml?.addEventListener("input", (event) => {
         .map((p) => p.textContent.trim())
         .join("\n");
 
-    if (imageSrc) {
-        mpVideoInput.style.display = "none";
-        mpVideoInputLabel.style.display = "none";
-        mpVideoInput.required = false;
-
-        mpHasVideo.checked = false;
-        mpImageInput.value = imageSrc;
-    } else if (videoSrc) {
+    if (videoSrc) {
         mpVideoInput.style.display = "block";
         mpVideoInputLabel.style.display = "block";
         mpVideoInput.required = true;
 
         mpHasVideo.checked = true;
-        mpImageInput.value = poster;
+        mpImageUrl = poster || imageSrc || "";
+        mpImageInput.value = "";
+        mpImageInput.required = !mpImageUrl;
+        mpImageUploadStatus.textContent =
+            "Using YouTube video from supplied HTML.";
         mpVideoInput.value = videoSrc;
+    } else if (imageSrc) {
+        mpVideoInput.style.display = "none";
+        mpVideoInputLabel.style.display = "none";
+        mpVideoInput.required = false;
+
+        mpHasVideo.checked = false;
+        mpImageUrl = imageSrc;
+        mpImageInput.value = "";
+        mpImageInput.required = false;
+        mpImageUploadStatus.textContent = "Using image from supplied HTML.";
     }
 
     mpBodyInput.value = bodyText;
@@ -151,17 +251,25 @@ mpHasVideo?.addEventListener("input", (event) => {
         mpVideoInput.style.display = "block";
         mpVideoInputLabel.style.display = "block";
         mpVideoInput.required = true;
+        mpImageInput.required = !mpImageUrl;
     } else {
         mpVideoInput.style.display = "none";
         mpVideoInputLabel.style.display = "none";
         mpVideoInput.required = false;
+        mpImageInput.required = !mpImageUrl;
     }
 });
 
 mpGenerateButton?.addEventListener("click", (event) => {
     event.preventDefault();
 
-    const image = mpImageInput.value.trim();
+    const image = mpImageUrl;
+    if (!image) {
+        mpImageUploadStatus.textContent =
+            "Choose a poster image and wait for the upload to finish.";
+        return;
+    }
+
     const video = mpVideoInput.value.trim();
     const body = mpBodyInput.value;
     const transformedBody = body
@@ -173,7 +281,14 @@ mpGenerateButton?.addEventListener("click", (event) => {
     let html;
 
     if (mpHasVideo.checked) {
-        html = getVideoTemplate(image, video, transformedBody);
+        const videoId = getYouTubeVideoId(video);
+        if (!videoId) {
+            mpImageUploadStatus.textContent =
+                "Enter a valid YouTube video URL to generate this pick.";
+            return;
+        }
+
+        html = getVideoTemplate(image, videoId, transformedBody);
     } else {
         html = getImageTemplate(image, transformedBody);
     }
@@ -207,4 +322,6 @@ mpGenerateButton?.addEventListener("click", (event) => {
             }, 2000);
         }
     });
+
+    initializeQuickMickPicks();
 });

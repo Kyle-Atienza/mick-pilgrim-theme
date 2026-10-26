@@ -1,19 +1,7 @@
-@keyframes feature-posts-parallax {
-    from {
-        transform: translateY(-50%);
-    }
-    to {
-        transform: translateY(0);
-    }
-}
-
 .feature-posts {
     padding-block: 84px;
     position: relative;
     overflow: hidden;
-
-    view-timeline-name: --feature-posts;
-    view-timeline-axis: block;
 }
 
 .feature-posts__background {
@@ -26,9 +14,6 @@
     object-position: center;
 
     background-image: url("/assets/textured-bg.png");
-
-    animation: feature-posts-parallax 1s linear both;
-    animation-timeline: --feature-posts;
 }
 
 .feature-posts__inner {

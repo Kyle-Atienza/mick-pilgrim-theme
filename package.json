@@ -100,5 +100,8 @@
                 "width": 2000
             }
         }
+    },
+    "dependencies": {
+        "animejs": "^4.5.0"
     }
 }

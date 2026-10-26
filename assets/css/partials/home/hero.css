@@ -1,15 +1,6 @@
 /* Hero
 /* ---------------------------------------------------------- */
 
-@keyframes hero-parallax {
-    from {
-        transform: translateY(0);
-    }
-    to {
-        transform: translateY(150%);
-    }
-}
-
 .hero {
     height: 100vh;
     max-height: 840px;
@@ -25,9 +16,6 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
-
-    animation: hero-parallax 1s linear both;
-    animation-timeline: scroll(root block);
 }
 
 .hero__overlay {

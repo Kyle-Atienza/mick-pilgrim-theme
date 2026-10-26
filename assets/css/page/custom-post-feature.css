@@ -23,11 +23,6 @@
     gap: 20px;
 }
 
-.custom-post-feature-hero__image {
-    animation: hero-parallax 1s linear both;
-    animation-timeline: scroll(root block);
-}
-
 .custom-post-feature-hero__image,
 .custom-post-feature-hero__image-overlay {
     position: absolute;

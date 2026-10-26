@@ -1,14 +1,6 @@
-<section class="hero">
-    {{! <div class="hero__inner gh-container">
-        <span>Special Feature Section</span>
-        <h1>Lorem Ipsum</h1>
-    </div> }}
-
-    {{#get
-        "pages" filter="slug:config-home-hero" limit="1"
-        as |config-home-hero|
-    }}
-        {{#config-home-hero}}
+{{#get "pages" filter="slug:config-home-hero" limit="1" as |config-home-hero|}}
+    {{#config-home-hero}}
+        <section class="hero" style="--hero-bg-image: {{{feature_image}}}">
             <img
                 alt="hero-image"
                 src="{{{feature_image}}}"
@@ -18,6 +10,6 @@
             <div class="hero__inner new">
                 {{{content}}}
             </div>
-        {{/config-home-hero}}
-    {{/get}}
-</section>
+        </section>
+    {{/config-home-hero}}
+{{/get}}

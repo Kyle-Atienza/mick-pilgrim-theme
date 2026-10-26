@@ -1,9 +1,38 @@
+@keyframes feature-posts-parallax {
+    from {
+        transform: translateY(-50%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+
 .feature-posts {
     padding-block: 84px;
+    position: relative;
+    overflow: hidden;
+
+    view-timeline-name: --feature-posts;
+    view-timeline-axis: block;
+}
+
+.feature-posts__background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 100%);
+    object-fit: cover;
+    object-position: center;
+
     background-image: url("/assets/textured-bg.png");
+
+    animation: feature-posts-parallax 1s linear both;
+    animation-timeline: --feature-posts;
 }
 
 .feature-posts__inner {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 72px;

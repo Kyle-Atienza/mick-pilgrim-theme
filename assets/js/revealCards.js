@@ -4,7 +4,7 @@ export default function revealCards() {
     }
 
     const cards = document.querySelectorAll(
-        ".feature-posts-item, .review-post",
+        ".feature-posts-item, .review-post, .about-me__content > *, .about-me__image",
     );
 
     const observer = new IntersectionObserver(

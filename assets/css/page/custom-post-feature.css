@@ -9,6 +9,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+
+    overflow: hidden;
 }
 
 .custom-post-feature-hero .gh-container {
@@ -19,6 +21,11 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+}
+
+.custom-post-feature-hero__image {
+    animation: hero-parallax 1s linear both;
+    animation-timeline: scroll(root block);
 }
 
 .custom-post-feature-hero__image,

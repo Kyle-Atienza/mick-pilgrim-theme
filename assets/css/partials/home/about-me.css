@@ -49,6 +49,37 @@
     color: #9fa4af;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .about-me__content > *.will-reveal,
+    .about-me__content > *.will-reveal.is-visible,
+    .about-me__image.will-reveal,
+    .about-me__image.will-reveal.is-visible {
+        transition:
+            opacity 1000ms ease,
+            transform 1000ms ease;
+    }
+
+    .about-me__content > *.will-reveal {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    .about-me__image.will-reveal {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    .about-me__content > *.will-reveal.is-visible,
+    .about-me__image.will-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .about-me__content > *.will-reveal:nth-child(even) {
+        transition-delay: 120ms;
+    }
+}
+
 @media (max-width: 1000px) {
     .about-me__inner {
         flex-direction: column;

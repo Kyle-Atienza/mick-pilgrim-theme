@@ -6,6 +6,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+}
+
+.custom-post-review-hero__image {
+    animation: hero-parallax 1s linear both;
+    animation-timeline: scroll(root block);
 }
 
 .custom-post-review-hero__image,

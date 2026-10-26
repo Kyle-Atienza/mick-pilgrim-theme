@@ -1,8 +1,8 @@
 .review-post.will-reveal,
 .review-post.will-reveal.is-visible {
     transition:
-        opacity 500ms ease,
-        transform 500ms ease;
+        opacity 1000ms ease,
+        transform 1000ms ease;
 }
 
 .review-post.will-reveal {

@@ -39,6 +39,7 @@
     aspect-ratio: 1/1;
     display: flex;
     container-type: inline-size;
+    overflow: hidden;
 }
 
 .feature-posts-item__inner {
